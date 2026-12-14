@@ -35,9 +35,11 @@ function signIn() {
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 }
 
+type GuestProps = { guest?: boolean; guestUnavailable?: boolean };
+
 describe.each([
-  ["Classic", (next: string) => <LoginForm next={next} />],
-  ["Studio", (next: string) => <StudioLoginForm next={next} />],
+  ["Classic", (next: string, props: GuestProps = {}) => <LoginForm next={next} {...props} />],
+  ["Studio", (next: string, props: GuestProps = {}) => <StudioLoginForm next={next} {...props} />],
 ])("signing in to %s", (_name, form) => {
   it("forgets what the tab held for the previous user, then goes on", async () => {
     const { queryClient } = renderStudio(form("/runs/r1"));
@@ -72,5 +74,21 @@ describe.each([
     expect(await screen.findByText("Wrong email or password.")).toBeTruthy();
     expect(queryClient.getQueryData(listProjectsQueryKey())).toEqual([]);
     expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it("offers guest access only while it is on, to the page the visitor was going to", () => {
+    renderStudio(form("/runs/r1"));
+    expect(screen.queryByRole("link", { name: "Continue as guest" })).toBeNull();
+    cleanup();
+
+    renderStudio(form("/runs/r1", { guest: true }));
+    expect(screen.getByRole("link", { name: "Continue as guest" }).getAttribute("href")).toBe(
+      "/guest?next=%2Fruns%2Fr1",
+    );
+  });
+
+  it("says so when the guest entry failed", () => {
+    renderStudio(form("/", { guest: true, guestUnavailable: true }));
+    expect(screen.getByText(/Guest access is not working right now/)).toBeTruthy();
   });
 });

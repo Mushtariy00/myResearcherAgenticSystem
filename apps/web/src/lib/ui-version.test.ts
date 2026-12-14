@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  guestHref,
   isPublicPath,
   loginPathFor,
   signInHref,
@@ -43,13 +44,14 @@ describe("ui versions", () => {
     }
   });
 
-  it("keeps only sign-in pages and the Studio landing page public", () => {
+  it("keeps only sign-in pages, the guest entry and the Studio landing page public", () => {
     for (const path of [
       "/login",
       "/reset-password",
       "/studio",
       "/studio/login",
       "/studio/reset-password/x",
+      "/guest",
     ]) {
       expect(isPublicPath(path), path).toBe(true);
     }
@@ -60,6 +62,7 @@ describe("ui versions", () => {
       "/studio/runs/1",
       "/studiox",
       "/loginx",
+      "/guests",
     ]) {
       expect(isPublicPath(path), path).toBe(false);
     }
@@ -79,5 +82,11 @@ describe("ui versions", () => {
     // Sign-in lands on the dashboards anyway.
     expect(signInHref("/")).toBe("/login");
     expect(signInHref("/studio/dashboard", "?x=1")).toBe("/studio/login");
+  });
+
+  it("points the guest entry at the page the visitor was going to", () => {
+    expect(guestHref("/")).toBe("/guest");
+    expect(guestHref("/studio/dashboard")).toBe("/guest?next=%2Fstudio%2Fdashboard");
+    expect(guestHref("/runs/1?stage=method")).toBe("/guest?next=%2Fruns%2F1%3Fstage%3Dmethod");
   });
 });

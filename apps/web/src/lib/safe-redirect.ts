@@ -30,7 +30,8 @@ export function safeNextPath(value: string | null | undefined, fallback = "/"): 
     path.startsWith("/\\") ||
     path.startsWith("/api/") ||
     path === "/login" ||
-    path === "/studio/login"
+    path === "/studio/login" ||
+    path === "/guest" // the guest entry itself (app/guest/route.ts) is no place to land
   ) {
     return fallback;
   }

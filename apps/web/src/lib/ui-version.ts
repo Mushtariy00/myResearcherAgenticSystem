@@ -28,7 +28,16 @@ export function toClassicPath(pathname: string): string {
   return rest === "" || rest === "/" || rest === "/dashboard" ? "/" : rest;
 }
 
-const PUBLIC_PATHS = ["/login", "/reset-password", "/studio/login", "/studio/reset-password"];
+/** Signs a visitor in to the guest account when guest access is on (app/guest/route.ts). */
+export const GUEST_PATH = "/guest";
+
+const PUBLIC_PATHS = [
+  "/login",
+  "/reset-password",
+  "/studio/login",
+  "/studio/reset-password",
+  GUEST_PATH,
+];
 
 /** Pages anyone may open, in both versions. Everything else needs a session. */
 export function isPublicPath(pathname: string): boolean {
@@ -54,4 +63,9 @@ export function signInHref(pathname: string, search = ""): string {
   }
   const query = search && !search.startsWith("?") ? `?${search}` : search;
   return `${login}?next=${encodeURIComponent(`${pathname}${query}`)}`;
+}
+
+/** The guest entry that lands on `next`, a path the sign-in page has already checked. */
+export function guestHref(next: string): string {
+  return next === "/" ? GUEST_PATH : `${GUEST_PATH}?next=${encodeURIComponent(next)}`;
 }

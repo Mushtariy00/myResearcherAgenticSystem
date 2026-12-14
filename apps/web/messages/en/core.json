@@ -50,7 +50,10 @@
       "description": "Use the email and password from your lab invitation.",
       "submit": "Sign in",
       "submitting": "Signing in…",
-      "help": "No account, or forgot your password? Ask a lab admin for a new link."
+      "help": "No account, or forgot your password? Ask a lab admin for a new link.",
+      "guest": "Continue as guest",
+      "guestHint": "For visitors: opens a demo account, no password needed.",
+      "guestUnavailable": "Guest access is not working right now. Try again later, or sign in with an account."
     },
     "reset": {
       "title": "Set your password",

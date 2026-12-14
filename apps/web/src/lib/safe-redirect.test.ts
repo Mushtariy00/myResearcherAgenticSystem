@@ -37,9 +37,10 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/%0d%0aSet-Cookie:x")).toBe("/%0d%0aSet-Cookie:x");
   });
 
-  it("does not loop back to a login page or into API routes", () => {
+  it("does not loop back to a login page, the guest entry or into API routes", () => {
     expect(safeNextPath("/login")).toBe("/");
     expect(safeNextPath("/studio/login")).toBe("/");
+    expect(safeNextPath("/guest?next=%2Fruns%2F1")).toBe("/");
     expect(safeNextPath("/api/auth/sign-out")).toBe("/");
   });
 
